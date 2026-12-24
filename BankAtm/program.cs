@@ -31,6 +31,8 @@ Console.WriteLine("PIN accepted.");
 
 decimal balance = 15000m;
 bool isRunning = true;
+const decimal DepositLimit = 20000m;
+decimal totalDeposited = 0m;
 
 while(isRunning)
 {
@@ -105,8 +107,59 @@ while(isRunning)
 }
 
         case "3":
-        Console.WriteLine("Deposit is not ready yet.");
+{
+    Console.Write("How many banknotes do you want to deposit? ");
+    string? countText = Console.ReadLine()?.Trim();
+
+    if (!int.TryParse(countText, out int noteCount) || noteCount <= 0)
+    {
+        Console.WriteLine("Rejected: please enter a valid number of banknotes.");
+        Console.WriteLine("No deposit was made.");
         break;
+    }
+
+    decimal depositTotal = 0m;
+    int deposited200 = 0;
+    int deposited100 = 0;
+
+    for (int i = 1; i <= noteCount; i++)
+    {
+        Console.Write($"Banknote {i}: ");
+        string? noteText = Console.ReadLine()?.Trim();
+
+        if (!int.TryParse(noteText, out int noteValue) || (noteValue != 100 && noteValue != 200))
+        {
+            Console.WriteLine("Rejected: only 100 and 200 EGP banknotes are accepted.");
+            continue;   // الورقة دي اتحسبت، روح للي بعدها
+        }
+
+        if (depositTotal + noteValue > DepositLimit)
+        {
+            Console.WriteLine("Deposit limit of 20,000.00 EGP reached. This banknote is not accepted.");
+            break;      // وقف اللوب، اللي اتقبل قبل كده يفضل
+        }
+
+        depositTotal += noteValue;
+        if (noteValue == 200) deposited200++;
+        else deposited100++;
+    }
+
+    if (depositTotal == 0)
+    {
+        Console.WriteLine("No deposit was made.");
+    }
+    else
+    {
+        balance += depositTotal;
+        totalDeposited += depositTotal;
+        notes200 += deposited200;
+        notes100 += deposited100;
+
+        Console.WriteLine($"Deposit accepted: {depositTotal:N2} EGP");
+        Console.WriteLine($"New balance: {balance:N2} EGP");
+    }
+    break;
+}
 
         case "4":
         Console.WriteLine("Invalid choice. Please enter a number from 1 to 4.");
